@@ -7,6 +7,7 @@
 #include <vector>
 #include <algorithm>
 #include <mpi.h>
+#include "mpi_utils.h"
 
 using namespace std;
 
@@ -62,7 +63,7 @@ Level::Level(const int l,
              const blitz::Array<float, 1>& XphisNextLevel,
              const int VERBOSE) // leaf level constructor: no sons needed
 {
-  const int my_id = MPI::COMM_WORLD.Get_rank();
+  const int my_id = mpiRank();
   numberTimesCopied = 0;
   k = waveNumber;
   level = l;
@@ -102,7 +103,7 @@ Level::Level(const int l,
 
 void Level::copyLevel(const Level & levelToCopy) // copy constructor
 {
-  const int my_id = MPI::COMM_WORLD.Get_rank();
+  const int my_id = mpiRank();
   numberTimesCopied = levelToCopy.getNumberTimesCopied ();
   incrementNumberTimesCopied();
   leaf = levelToCopy.getLeaf();
@@ -207,7 +208,7 @@ Level::Level(const Level & sonLevel,
              const blitz::Array<float, 1>& XphisNextLevel,
              const int VERBOSE)
 {
-  const int my_id = MPI::COMM_WORLD.Get_rank();
+  const int my_id = mpiRank();
   numberTimesCopied = 0;
   N = N_expansion;
   k = sonLevel.getK();
@@ -267,7 +268,7 @@ Level::~Level()
 
 void Level::NCubesXYZComputation(const int VERBOSE)
 {
-  const int my_id = MPI::COMM_WORLD.Get_rank();
+  const int my_id = mpiRank();
   int NxMax, NyMax, NzMax, NxMin, NyMin, NzMin;
   NxMax = NyMax = NzMax = 0;
   NxMin = NyMin = NzMin = maxNumberCubes1D;
@@ -305,7 +306,7 @@ void Level::alphaTranslationsComputation(const int VERBOSE,
   const int translationOrder = getN(), NThetas = getNThetas(), NPhis = getNPhis();
   const int translationOrder_prime = static_cast<int>(ceil(translationOrder * alphaTranslation_smoothing_factor));
 
-  const int my_id = MPI::COMM_WORLD.Get_rank();
+  const int my_id = mpiRank();
   int Nx = (this->getCeiling()) ? NCubesX : min(NCubesX, 4);
   int Ny = (this->getCeiling()) ? NCubesY : min(NCubesY, 4);
   int Nz = (this->getCeiling()) ? NCubesZ : min(NCubesZ, 4);

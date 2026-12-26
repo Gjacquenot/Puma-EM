@@ -1,5 +1,6 @@
 import sys, os
-from scipy import conj, array, zeros, rand, eye, dot, floor, transpose, real, imag, triu
+from numpy import conj, array, zeros, eye, dot, floor, transpose, real, imag, triu
+from numpy.random import rand
 try:
     from scipy import weave
     from scipy.weave import converters

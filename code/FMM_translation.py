@@ -1,4 +1,5 @@
-from scipy import zeros, array, sqrt, dot
+from numpy import zeros, array, dot
+from numpy.lib.scimath import sqrt
 try:
     from scipy import weave
     from scipy.weave import converters

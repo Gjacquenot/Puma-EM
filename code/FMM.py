@@ -1,5 +1,6 @@
 from mpi4py import *
-from scipy import log, log10, ceil, floor, where, real, sqrt
+from numpy import ceil, floor, where, real
+from numpy.lib.scimath import log, log10, sqrt
 from EM_constants import *
 
 def L_computation(k, a, NB_DIGITS):

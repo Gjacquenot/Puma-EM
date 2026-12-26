@@ -6,6 +6,7 @@
 #include <blitz/array.h>
 #include <map>
 #include <mpi.h>
+#include "mpi_utils.h"
 
 using namespace std;
 
@@ -14,7 +15,7 @@ using namespace std;
 
 void RWG_renumber(const string pathToReadFrom, const string RWG_type)
 {
-  const int my_id = MPI::COMM_WORLD.Get_rank();
+  const int my_id = mpiRank();
   blitz::Array<int, 1> chunkNumbers;
   string filename = pathToReadFrom + "chunkNumbers.txt";
   readIntBlitzArray1DFromASCIIFile(filename, chunkNumbers);
@@ -89,8 +90,8 @@ void RWG_renumber(const string pathToReadFrom, const string RWG_type)
 
 int main(int argc, char* argv[]) {
 
-  MPI::Init();
-  const int my_id = MPI::COMM_WORLD.Get_rank(), num_procs = MPI::COMM_WORLD.Get_size();
+  MPI_Init(&argc, &argv);
+  const int my_id = mpiRank(), num_procs = mpiSize();
 
   string simuDir = ".";
   if ( argc > 2 ) {
@@ -123,6 +124,6 @@ int main(int argc, char* argv[]) {
   if (my_id==0) {
     std::cout << "MEMINFO " << argv[0] << " : max mem = " << max_memusage_MB << " MB, tot mem = " << tot_memusage_MB << " MB, avg mem = " << tot_memusage_MB/num_procs << " MB" << std::endl;
   }
-  MPI::Finalize();
+  MPI_Finalize();
   return 0;  
 }

@@ -4,7 +4,8 @@ try:
     import cPickle
 except ImportError:
     import pickle as cPickle
-from scipy import arccos, log, log10, ceil, floor, where, real, sqrt
+from numpy import ceil, floor, where, real
+from numpy.lib.scimath import arccos, log, log10, sqrt
 from integration import *
 from EM_constants import *
 from ReadWriteBlitzArray import writeScalarToDisk, writeASCIIBlitzArrayToDisk

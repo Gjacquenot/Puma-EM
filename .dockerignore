@@ -1,2 +1,3 @@
 *
 !Dockerfile
+!installScripts/apt-packages.txt

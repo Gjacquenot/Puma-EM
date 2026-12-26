@@ -30,8 +30,9 @@ if __name__=='__main__':
         write_geo(geoDirName, params_simu.targetName, 'lz', params_simu.lz)
         isGeoFileThere(geoDirName, params_simu.targetName)
         f = open(filename, 'w')
-        GMSH_command = 'rm -f ' + os.path.join(geoDirName, params_simu.targetName) + '.msh* \n'
-        GMSH_command += 'gmsh -2 -algo del2d -rand 1e-06 ' + os.path.join(geoDirName, params_simu.targetName) + '.geo' + ' -string "General.ExpertMode=1;"\n'
+        GMSH_command = 'set -e \n'
+        GMSH_command += 'rm -f ' + os.path.join(geoDirName, params_simu.targetName) + '.msh* \n'
+        GMSH_command += 'gmsh -2 -format msh2 -algo del2d -rand 1e-06 ' + os.path.join(geoDirName, params_simu.targetName) + '.geo' + ' -string "General.ExpertMode=1;"\n'
         f.write(GMSH_command)
         f.write("exit 0" + "\n")
     else:

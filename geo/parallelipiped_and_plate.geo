@@ -12,7 +12,7 @@ Line(3) = {3,4};
 Line(4) = {4,1};
 Line Loop(5) = {2,3,4,1};
 Plane Surface(6) = {5};
-Extrude Surface {6, {0.0,0.0,lz}};
+Extrude {0.0,0.0,lz} { Surface{6}; }
 Extrude {0,0,lz} {
   Line{11};
 }

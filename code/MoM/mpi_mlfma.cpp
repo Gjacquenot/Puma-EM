@@ -9,6 +9,7 @@
 #include <vector>
 #include <algorithm>
 #include <mpi.h>
+#include "mpi_utils.h"
 
 using namespace std;
 
@@ -75,8 +76,8 @@ MatvecMLFMA::MatvecMLFMA(Octtree & octtree,
 
 {
   pOcttree = &octtree;
-  procNumber = MPI::COMM_WORLD.Get_rank();
-  totalProcNumber = MPI::COMM_WORLD.Get_size();
+  procNumber = mpiRank();
+  totalProcNumber = mpiSize();
   N_RWG = numberOfRWG;
   localRWGnumbers.resize(localRWGindexes.size());
   localRWGnumbers = localRWGindexes;
@@ -106,7 +107,7 @@ MatvecMLFMA& MatvecMLFMA::operator=(const MatvecMLFMA& matvecMLFMAtoCopy) { // c
 
 void MatvecMLFMA::matvecZnear(blitz::Array<std::complex<float>, 1> & y, const blitz::Array<std::complex<float>, 1> & x)
 {
-  const int my_id = MPI::COMM_WORLD.Get_rank();
+  const int my_id = mpiRank();
   const string pathToReadFrom = simuDir + "/tmp" + intToString(my_id) + "/Z_near/", Z_name = "Z_CFIE_near";
   blitz::Array<int, 1> chunkNumbers;
   readIntBlitzArray1DFromASCIIFile(pathToReadFrom + "chunkNumbers.txt", chunkNumbers);
@@ -135,7 +136,7 @@ blitz::Array<std::complex<float>, 1> MatvecMLFMA::matvec(const blitz::Array<std:
   gatherAndRedistribute(x_global, getProcNumber(), getTotalProcNumber());
 
   // near-field multiplication
-  const int my_id = MPI::COMM_WORLD.Get_rank();
+  const int my_id = mpiRank();
   const string pathToReadFrom = simuDir + "/tmp" + intToString(my_id) + "/Z_near/";
   int local_N_src_RWG;
   string filename = pathToReadFrom + "local_N_src_RWG.txt";
@@ -204,8 +205,8 @@ LeftFrobPsolveMLFMA::LeftFrobPsolveMLFMA(const int numberOfRWG,
                                          const blitz::Array<int, 1>& localRWGindexes,
                                          const string & simu_dir)
 {
-  procNumber = MPI::COMM_WORLD.Get_rank();
-  totalProcNumber = MPI::COMM_WORLD.Get_size();
+  procNumber = mpiRank();
+  totalProcNumber = mpiSize();
   N_RWG = numberOfRWG;
   localRWGnumbers.resize(localRWGindexes.size());
   localRWGnumbers = localRWGindexes;
@@ -234,7 +235,7 @@ LeftFrobPsolveMLFMA& LeftFrobPsolveMLFMA::operator=(const LeftFrobPsolveMLFMA& l
 
 blitz::Array<std::complex<float>, 1> LeftFrobPsolveMLFMA::psolve(const blitz::Array<std::complex<float>, 1> & x)
 {
-  const int my_id = MPI::COMM_WORLD.Get_rank();
+  const int my_id = mpiRank();
   blitz::Array<std::complex<float>, 1> x_global(this->N_RWG);
   x_global = 0.0;
   for (unsigned int i=0 ; i<localRWGnumbers.size() ; ++i) x_global(localRWGnumbers(i)) = x(i);
@@ -326,8 +327,8 @@ PsolveAMLFMA::PsolveAMLFMA (MatvecMLFMA & matvecMLFMA,
   inner_maxiter = INNER_MAXITER;
   inner_restart = INNER_RESTART;
   inner_tol = INNER_TOL;
-  my_id = MPI::COMM_WORLD.Get_rank();
-  num_procs = MPI::COMM_WORLD.Get_size();
+  my_id = mpiRank();
+  num_procs = mpiSize();
   N_RWG = numberOfRWG;
   NlocalRWG = matvecMLFMA.localRWGnumbers.size();
   inner_solver = INNER_SOLVER;
@@ -396,7 +397,7 @@ void computeForOneExcitation(Octtree & octtree,
                              const string ITERATIVE_DATA_PATH)
 {
   blitz::Range all = blitz::Range::all();
-  int num_procs = MPI::COMM_WORLD.Get_size(), my_id = MPI::COMM_WORLD.Get_rank();
+  int num_procs = mpiSize(), my_id = mpiRank();
   const int master = 0, N_local_RWG = local_target_mesh.N_local_RWG;
   const float w = octtree.w;
   const std::complex<float> eps_r = octtree.eps_r, mu_r = octtree.mu_r;
@@ -703,7 +704,7 @@ void computeMonostaticRCS(Octtree & octtree,
                           const string RESULT_DATA_PATH,
                           const string ITERATIVE_DATA_PATH)
 {
-  int num_procs = MPI::COMM_WORLD.Get_size(), my_id = MPI::COMM_WORLD.Get_rank();
+  int num_procs = mpiSize(), my_id = mpiRank();
   const int master = 0, N_local_RWG = local_target_mesh.N_local_RWG;
   
   blitz::Array<int, 1> localRWGNumbers(local_target_mesh.localRWGNumbers.size());
@@ -1012,7 +1013,7 @@ void computeMonostaticSAR(Octtree & octtree,
                           const string ITERATIVE_DATA_PATH)
 {
   blitz::Range all = blitz::Range::all();
-  int num_procs = MPI::COMM_WORLD.Get_size(), my_id = MPI::COMM_WORLD.Get_rank();
+  int num_procs = mpiSize(), my_id = mpiRank();
   const int master = 0, N_local_RWG = local_target_mesh.N_local_RWG;
   const double w = octtree.w;
   blitz::Array<int, 1> localRWGNumbers(local_target_mesh.localRWGNumbers.size());
@@ -1198,7 +1199,7 @@ void mesh_distribution(LocalMesh & local_target_mesh,
                        const int C,
                        const string MESH_DATA_PATH)
 {
-  int num_procs = MPI::COMM_WORLD.Get_size(), my_id = MPI::COMM_WORLD.Get_rank();
+  int num_procs = mpiSize(), my_id = mpiRank();
   const int master = 0;
   MPI_Status status;
   blitz::Array<double, 2> vertexes_coord;
@@ -1372,9 +1373,9 @@ void mesh_distribution(LocalMesh & local_target_mesh,
 
 int main(int argc, char* argv[]) {
 
-  MPI::Init();
-  const int num_procs = MPI::COMM_WORLD.Get_size();
-  const int my_id = MPI::COMM_WORLD.Get_rank();
+  MPI_Init(&argc, &argv);
+  const int num_procs = mpiSize();
+  const int my_id = mpiRank();
 
   string simuDir = ".";
   if ( argc > 2 ) {
@@ -1451,7 +1452,7 @@ int main(int argc, char* argv[]) {
   if (my_id==0) {
     std::cout << "MEMINFO " << argv[0] << " : max mem = " << max_memusage_MB << " MB, tot mem = " << tot_memusage_MB << " MB, avg mem = " << tot_memusage_MB/num_procs << " MB" << std::endl;
   }
-  MPI::Finalize();
+  MPI_Finalize();
   return 0;
 }
 

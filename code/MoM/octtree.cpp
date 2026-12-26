@@ -7,6 +7,7 @@
 #include <vector>
 #include <algorithm>
 #include <mpi.h>
+#include "mpi_utils.h"
 
 using namespace std;
 
@@ -215,7 +216,7 @@ void Octtree::assignCubesToProcessors(const int num_procs, const int CUBES_DISTR
   // we use a top-down approach, which ensures that each cube
   // has all its descendants on the same processor
   int L = N_levels-1, NCubes; 
-  const int my_id = MPI::COMM_WORLD.Get_rank();
+  const int my_id = mpiRank();
   if (N_levels==1) this->DIRECTIONS_PARALLELIZATION = 0; // get rid of a border case
   const int NUMBER_PARALLELIZED_LEVELS = static_cast<int>(round(N_levels/3.0));
   if ( (this->DIRECTIONS_PARALLELIZATION==1)&&(CUBES_DISTRIBUTION==0) ) { // we parallelize the last level by directions
@@ -537,7 +538,7 @@ void Octtree::findAlphaTransParticipantsIndexes(const int l)
     }
   }
   levels[l].listOfFcToBeSent = listOfFcToBeSentTmp;
-  const int num_procs = MPI::COMM_WORLD.Get_size();
+  const int num_procs = mpiSize();
   int tot_N_send = 0, tot_N_recv = 0, max_N_send = 0, max_N_recv = 0;
   MPI_Allreduce(&N_to_send, &tot_N_send, 1, MPI_INT, MPI_SUM, MPI_COMM_WORLD);
   MPI_Allreduce(&N_to_receive, &tot_N_recv, 1, MPI_INT, MPI_SUM, MPI_COMM_WORLD);
@@ -784,7 +785,7 @@ void Octtree::alphaTranslations(void)
         alphaTranslationsToCube(levels[l].Sdown(indexLocalCube), SupThisLevel, l, indexLocalCube, levels[l].cubes[indexLocalCube].localAlphaTransParticipantsIndexes, levels[l].DIRECTIONS_PARALLELIZATION);
       }
     }
-    MPI_Barrier(MPI::COMM_WORLD);
+    MPI_Barrier(MPI_COMM_WORLD);
   }
 }
 
@@ -796,7 +797,7 @@ void Octtree::exchangeSupsIndividually(blitz::Array< blitz::Array<std::complex<f
   irecv_request.resize(getTotalNumProcs());
   isend_status.resize(getTotalNumProcs());
   irecv_status.resize(getTotalNumProcs());
-  MPI_Barrier(MPI::COMM_WORLD);
+  MPI_Barrier(MPI_COMM_WORLD);
   for (int i=0 ; i<getTotalNumProcs() ; ++i) {
     if (this->getProcNumber()!=i) {
       const int BUF_SIZE = N_theta * N_phi * N_coord;
@@ -811,11 +812,11 @@ void Octtree::exchangeSupsIndividually(blitz::Array< blitz::Array<std::complex<f
       for (int j=0 ; j<NToReceive ; ++j) {
         const int indexRecv = levels[l].cubesIndexesAfterReduction[listOfFcToBeReceived[j]];
         SupThisLevel(indexRecv).resize(N_coord, N_theta*N_phi);
-        MPI_Irecv(SupThisLevel(indexRecv).data(), BUF_SIZE, MPI::COMPLEX, i, listOfFcToBeReceived[j], MPI::COMM_WORLD, &irecv_request[i][j]);
+        MPI_Irecv(SupThisLevel(indexRecv).data(), BUF_SIZE, MPI_COMPLEX, i, listOfFcToBeReceived[j], MPI_COMM_WORLD, &irecv_request[i][j]);
       }
       for (int j=0 ; j<NToSend ; ++j) {
         const int indexSend = levels[l].cubesIndexesAfterReduction[listOfFcToBeSent[j]];
-        MPI_Isend(SupThisLevel(indexSend).data(), BUF_SIZE, MPI::COMPLEX, i, listOfFcToBeSent[j], MPI::COMM_WORLD, &isend_request[i][j]);
+        MPI_Isend(SupThisLevel(indexSend).data(), BUF_SIZE, MPI_COMPLEX, i, listOfFcToBeSent[j], MPI_COMM_WORLD, &isend_request[i][j]);
       }
     }
   }
@@ -844,7 +845,7 @@ void Octtree::exchangeSupsInBlocks(blitz::Array< blitz::Array<std::complex<float
   irecv_request.resize(getTotalNumProcs());
   isend_status.resize(getTotalNumProcs());
   irecv_status.resize(getTotalNumProcs());
-  MPI_Barrier(MPI::COMM_WORLD);
+  MPI_Barrier(MPI_COMM_WORLD);
   // creation of the message buffers
   blitz::Array< blitz::Array<std::complex<float>, 2>, 1> buffToSend, buffToRecv;
   buffToSend.resize(getTotalNumProcs());
@@ -866,13 +867,13 @@ void Octtree::exchangeSupsInBlocks(blitz::Array< blitz::Array<std::complex<float
   for (int i=0 ; i<getTotalNumProcs() ; ++i) {
     if (this->getProcNumber()!=i) {
       int BUF_SIZE = buffToRecv(i).size(), FLAG = 22;
-      MPI_Irecv(buffToRecv(i).data(), BUF_SIZE, MPI::COMPLEX, i, FLAG, MPI::COMM_WORLD, &irecv_request[i]);
+      MPI_Irecv(buffToRecv(i).data(), BUF_SIZE, MPI_COMPLEX, i, FLAG, MPI_COMM_WORLD, &irecv_request[i]);
     }
   }
   for (int i=0 ; i<getTotalNumProcs() ; ++i) {
     if (this->getProcNumber()!=i) {
       int BUF_SIZE = buffToSend(i).size(), FLAG = 22;
-      MPI_Isend(buffToSend(i).data(), BUF_SIZE, MPI::COMPLEX, i, FLAG, MPI::COMM_WORLD, &isend_request[i]);
+      MPI_Isend(buffToSend(i).data(), BUF_SIZE, MPI_COMPLEX, i, FLAG, MPI_COMM_WORLD, &isend_request[i]);
     }
   }
   // we then perform all the _local_ alpha translations at level l while waiting for the communication to finish
@@ -923,8 +924,8 @@ void Octtree::ZIFarComputation(blitz::Array<std::complex<float>, 1>& ZI, /// res
     blitz::Array<std::complex<float>, 2> Stmp(2, sum(levels[thisLevel].MPI_Scatterv_scounts)), Stmp2(2, sum(levels[thisLevel].MPI_Scatterv_scounts)), Stmp3(2, levels[sonLevel].thetas.size() * levels[sonLevel].phis.size());
     for (int i=0 ; i<N_local_Cubes ; ++i) {
       int indexLocalCube = levels[thisLevel].cubesIndexesAfterReduction[localCubesIndexes[i]];
-      MPI_Allgatherv ( levels[thisLevel].Sdown(indexLocalCube)(0, all).data(), levels[thisLevel].Sdown(indexLocalCube)(0, all).size(), MPI::COMPLEX, Stmp(0, all).data(), levels[thisLevel].MPI_Scatterv_scounts.data(), levels[thisLevel].MPI_Scatterv_displs.data(), MPI::COMPLEX, MPI::COMM_WORLD );
-      MPI_Allgatherv ( levels[thisLevel].Sdown(indexLocalCube)(1, all).data(), levels[thisLevel].Sdown(indexLocalCube)(1, all).size(), MPI::COMPLEX, Stmp(1, all).data(), levels[thisLevel].MPI_Scatterv_scounts.data(), levels[thisLevel].MPI_Scatterv_displs.data(), MPI::COMPLEX, MPI::COMM_WORLD );
+      MPI_Allgatherv ( levels[thisLevel].Sdown(indexLocalCube)(0, all).data(), levels[thisLevel].Sdown(indexLocalCube)(0, all).size(), MPI_COMPLEX, Stmp(0, all).data(), levels[thisLevel].MPI_Scatterv_scounts.data(), levels[thisLevel].MPI_Scatterv_displs.data(), MPI_COMPLEX, MPI_COMM_WORLD );
+      MPI_Allgatherv ( levels[thisLevel].Sdown(indexLocalCube)(1, all).data(), levels[thisLevel].Sdown(indexLocalCube)(1, all).size(), MPI_COMPLEX, Stmp(1, all).data(), levels[thisLevel].MPI_Scatterv_scounts.data(), levels[thisLevel].MPI_Scatterv_displs.data(), MPI_COMPLEX, MPI_COMM_WORLD );
 
       std::vector<int> sonsIndexes = levels[thisLevel].cubes[indexLocalCube].sonsIndexes;
       std::vector<int> sonsProcNumbers = levels[thisLevel].cubes[indexLocalCube].sonsProcNumbers;

@@ -5,6 +5,7 @@
 #include <vector>
 #include <blitz/array.h>
 #include <mpi.h>
+#include "mpi_utils.h"
 #include <map>
 #include <set>
 
@@ -256,8 +257,8 @@ void MgPreconditionerComputationPerCube(blitz::Array<std::complex<float>, 1>& Mg
 
 int main(int argc, char* argv[]) {
 
-  MPI::Init();
-  const int my_id = MPI::COMM_WORLD.Get_rank();
+  MPI_Init(&argc, &argv);
+  const int my_id = mpiRank();
 
   string simuDir = ".";
   if ( argc > 2 ) {
@@ -370,10 +371,10 @@ int main(int argc, char* argv[]) {
   float tot_memusage_MB, max_memusage_MB;
   MPI_Reduce(&memusage_local_MB, &max_memusage_MB, 1, MPI_FLOAT, MPI_MAX, 0, MPI_COMM_WORLD);
   MPI_Reduce(&memusage_local_MB, &tot_memusage_MB, 1, MPI_FLOAT, MPI_SUM, 0, MPI_COMM_WORLD);
-  int num_procs = MPI::COMM_WORLD.Get_size();
+  int num_procs = mpiSize();
   if (my_id==0) {
     std::cout << "MEMINFO " << argv[0] << " : max mem = " << max_memusage_MB << " MB, tot mem = " << tot_memusage_MB << " MB, avg mem = " << tot_memusage_MB/num_procs << " MB" << std::endl;
   }
-  MPI::Finalize();
+  MPI_Finalize();
   return 0;
 }

@@ -1,3 +1,4 @@
+#include "mpi_utils.h"
 #include "scatter_mesh_per_cube.h"
 
 void list_testSrc_RWGs_computation(blitz::Array<int, 1>& test_RWGs_numbers,
@@ -174,8 +175,8 @@ void compute_cube_arrays_from_mesh(blitz::Array<int, 1>& cubeIntArrays,
                                                 const string Z_TMP_DATA_PATH)
 {
   const int N_local_cubes = local_chunkNumber_to_cubesNumbers.size();
-  const int num_procs = MPI::COMM_WORLD.Get_size();
-  const int my_id = MPI::COMM_WORLD.Get_rank();
+  const int num_procs = mpiSize();
+  const int my_id = mpiRank();
   const int master = 0;
 
   // we will need a multimap
@@ -255,8 +256,8 @@ void scatter_mesh_per_cube(blitz::Array<blitz::Array<int, 1>, 1>& allCubeIntArra
                            const blitz::Array<int, 1>& local_chunkNumber_to_cubesNumbers,
                            const blitz::Array<int, 1>& local_cubeNumber_to_chunkNumbers)
 {
-  const int num_procs = MPI::COMM_WORLD.Get_size();
-  const int my_id = MPI::COMM_WORLD.Get_rank();
+  const int num_procs = mpiSize();
+  const int my_id = mpiRank();
   const int master = 0;
   MPI_Status status;
 

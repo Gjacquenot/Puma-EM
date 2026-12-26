@@ -94,7 +94,7 @@ def isGeoFileThere(path, targetName):
 def executeGmsh(path, targetName, ViewMesh):
     isGeoFileThere(path, targetName)
     #CommandString = 'gmsh -2 ' + os.path.join(path, targetName) + '.geo'
-    CommandString = 'gmsh -2 -algo del2d ' + os.path.join(path, targetName) + '.geo' + ' -string "General.ExpertMode=1;"'
+    CommandString = 'gmsh -2 -format msh2 -algo del2d ' + os.path.join(path, targetName) + '.geo' + ' -string "General.ExpertMode=1;"'
     print("  Meshing. Command: ", CommandString)
     commands.getoutput(CommandString)
     if ViewMesh == 1:
