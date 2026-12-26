@@ -55,7 +55,7 @@ it has not been tested yet.
 
 ## Install Puma-EM
 
-Puma-EM is tested on Ubuntu 22.04 and 24.04. It needs:
+Puma-EM is tested on Ubuntu 24.04 and 26.04. It needs:
 
 - gmsh, an open-source mesh generator
 - g++ and gfortran compilers (works with intel compilers too)

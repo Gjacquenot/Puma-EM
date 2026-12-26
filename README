@@ -50,8 +50,8 @@ it has not been tested yet.
 3. Install Puma-EM
 ------------------
 
-See the "Install Puma-EM" section of Readme.md. In short, on Ubuntu 22.04 or
-24.04, run ./install.sh, then "make check" to verify the installation.
+See the "Install Puma-EM" section of Readme.md. In short, on Ubuntu 24.04 or
+26.04, run ./install.sh, then "make check" to verify the installation.
 
 
 4. Ready to Go

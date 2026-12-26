@@ -1,6 +1,6 @@
 #!/bin/bash
 ###############################################################
-# script for Ubuntu 22.04 and 24.04 to compile puma-em        #
+# script for Ubuntu 24.04 and 26.04 to compile puma-em        #
 # MoM simulator. Also works on recent Debian releases.        #
 ###############################################################
 set -e

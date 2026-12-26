@@ -35,7 +35,7 @@ if [ $DISTRIB_TYPE = "1" ]; then
 
 elif [ $DISTRIB_TYPE = "2" ]; then
     echo "What is the version of your Ubuntu distribution?"
-    echo "  (1) Ubuntu 22.04 or 24.04"
+    echo "  (1) Ubuntu 24.04 or 26.04"
     echo " "
     echo "Enter the correct number here: "
     read DISTRIB
