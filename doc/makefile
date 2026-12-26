@@ -1,11 +1,11 @@
-documentation:
-	doxygen Doxyfile;
-	pdflatex guide; bibtex guide; pdflatex guide; pdflatex guide;
-	pdflatex EMtheory; bibtex EMtheory; pdflatex EMtheory; pdflatex EMtheory;
+LATEX = pdflatex -interaction=nonstopmode -halt-on-error
+
+documentation: guide EMtheory
+	doxygen Doxyfile
 guide:guide.tex
-	pdflatex guide; bibtex guide; pdflatex guide; pdflatex guide;
+	$(LATEX) guide && $(LATEX) guide && $(LATEX) guide
 EMtheory:EMtheory.tex PEC_integral_equations.tex Diel_integral_equations.tex Summary_int_eq_mom_solutions.tex Near_interactions.tex MLFMA_interactions.tex
-	pdflatex EMtheory; bibtex EMtheory; pdflatex EMtheory; pdflatex EMtheory;
+	$(LATEX) EMtheory && bibtex EMtheory && $(LATEX) EMtheory && $(LATEX) EMtheory
 clean:
 	rm -rf *~ html latex *.aux *.bbl *.blg *.dvi *.log *.toc *.ps *.pdf;
 	rm -rf *.fls *.out *.bak *.fdb_latexmk *.gz;

@@ -2,10 +2,7 @@
 
 Parallel Unified Multipole Algorithm for Electromagnetics
 
-[![Travis][buildstatus_image_travis]][travisci]
-
-[buildstatus_image_travis]: https://travis-ci.org/Gjacquenot/Puma-EM.svg?branch=master
-[travisci]: https://travis-ci.org/Gjacquenot/Puma-EM
+[![CI](https://github.com/Gjacquenot/Puma-EM/actions/workflows/ci.yml/badge.svg)](https://github.com/Gjacquenot/Puma-EM/actions/workflows/ci.yml)
 
 
 Puma-EM provides surface Method of Moments for Electromagnetics, enhanced
@@ -58,24 +55,33 @@ it has not been tested yet.
 
 ## Install Puma-EM
 
-First, extract the `*.tar.gz` file that you downloaded in your home directory.
-
-Second, cd into Puma-EM, then open the guide.pdf file. You can install the necessary
-files locally or, if you have root access to the machine, you can install it for all
-the users. The needed libraries and programs are:
+Puma-EM is tested on Ubuntu 22.04 and 24.04. It needs:
 
 - gmsh, an open-source mesh generator
 - g++ and gfortran compilers (works with intel compilers too)
 - blitz++, a C++ container library
 - OpenMPI for the parallel code
-- scipy and numpy, Python scientific libraries
-- mpi4py, which is mpi for Python
-- matplotlib, a Python plotting library.
+- Python 3 with NumPy, SciPy, mpi4py and matplotlib
 
-There are automated scripts for installing Puma for some distributions. Due to a
-lack of time, not all of them are fully tested, but they should work. Type
-[`./install.sh`](install.sh) in a terminal and follow the instructions.
-If unsure, install as per the guide.
+On Ubuntu, run [`./install.sh`](install.sh), which installs the
+[packages](installScripts/apt-packages.txt) and compiles the code. If the
+dependencies are already installed, compiling is enough:
+
+    $ make libs
+
+To check the installation:
+
+    $ make check
+
+The Python modules can also come from [`requirements.txt`](requirements.txt), in a
+virtual environment. `run.sh` uses `python3`; set the `PYTHON` variable to use
+another interpreter.
+
+A [`Dockerfile`](Dockerfile) is provided too: `make docker_run` compiles the code
+and runs the default simulation in a container.
+
+The user guide (`guide.pdf`) describes the simulation parameters. Its
+installation chapter is out of date; follow the instructions above instead.
 
 
 ## Ready to Go

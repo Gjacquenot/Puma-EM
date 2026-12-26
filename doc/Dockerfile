@@ -1,5 +1,5 @@
 # docker build . -t pumaemdoc
-FROM debian:9-slim
+FROM ubuntu:24.04
 ENV DEBIAN_FRONTEND noninteractive
 RUN apt-get update -q && \
     apt-get install -q --yes --no-install-recommends \
