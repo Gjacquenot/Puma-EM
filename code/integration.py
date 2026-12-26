@@ -1,5 +1,6 @@
 from math import pi
-from scipy import zeros, sqrt, sort, real, sum, cos
+from numpy import zeros, sort, real, sum, cos
+from numpy.lib.scimath import sqrt
 
 
 def integr_1D_X_W(a, b, N_points, METHOD, INCLUDE_BOUDARIES):
