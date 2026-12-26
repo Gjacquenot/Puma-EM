@@ -3,6 +3,7 @@
 #include <string>
 #include <blitz/array.h>
 #include <mpi.h>
+#include "mpi_utils.h"
 
 using namespace blitz;
 
@@ -15,9 +16,9 @@ using namespace blitz;
 
 int main(int argc, char* argv[]) {
 
-  MPI::Init();
-  int my_id = MPI::COMM_WORLD.Get_rank();
-  int num_procs = MPI::COMM_WORLD.Get_size();
+  MPI_Init(&argc, &argv);
+  int my_id = mpiRank();
+  int num_procs = mpiSize();
 
   string simuDir = ".";
   if ( argc > 2 ) {
@@ -196,7 +197,7 @@ int main(int argc, char* argv[]) {
   if (my_id==0) {
     std::cout << "MEMINFO " << argv[0] << " : max mem = " << max_memusage_MB << " MB, tot mem = " << tot_memusage_MB << " MB, avg mem = " << tot_memusage_MB/num_procs << " MB" << std::endl;
   }
-  MPI::Finalize();
+  MPI_Finalize();
   return 0;
 }
 
